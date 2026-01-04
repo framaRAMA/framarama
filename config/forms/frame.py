@@ -79,7 +79,7 @@ class UpdateSourceForm(base.BaseModelForm):
         }
 
 
-class SourceStepForm(BasePluginForm):
+class SourceStepForm(TreeBasePluginForm):
     class Meta:
         model = models.SourceStep
         fields = []

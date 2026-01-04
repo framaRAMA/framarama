@@ -97,12 +97,15 @@ class Source(BaseModel):
         verbose_name='Error item count', help_text='Amount of items failed to import')
 
 
-class SourceStep(PluginModel):
+class SourceStep(TreePluginModel):
     STR_FIELDS = PluginModel.STR_FIELDS + ["title", "instance", "data_in", "mime_in", "merge_in", "data_out", "mime_out", "loop_out"]
 
+    CAT_GROUP = 'group'
     CAT_NETWORK = 'network'
     CAT_DATA = 'data'
     CAT_DIR = 'dir'
+
+    objects = TreeManager.from_queryset(TreeQuerySet)().prefetch(['source'])
 
     source = models.ForeignKey(Source, on_delete=models.CASCADE, related_name='steps')
     ordering = models.IntegerField()

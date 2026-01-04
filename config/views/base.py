@@ -119,6 +119,9 @@ class BaseFrameConfigView(BaseConfigView):
         _context['frame'] = self.get_frames().get(id=frame_id)
         return _context
 
+    def redirect_source_step_list(self, context, source_step, *args, **kwargs):
+        self.redirect(context, 'frame_source_step_list', query='open={}'.format(source_step.id), *args, **kwargs)
+
     def redirect_finishing_list(self, context, finishing, *args, **kwargs):
         self.redirect(context, 'frame_finishing_list', query='open={}'.format(finishing.id), *args, **kwargs)
 

@@ -179,7 +179,29 @@ class ListStepSourceFrameView(base.BaseSourceFrameConfigView):
 
     def _get(self, request, frame_id, source_id, *args, **kwargs):
         _context = super()._get(request, frame_id, source_id, *args, **kwargs)
+        _open = request.GET.get('open', '').split(',')
+        _opens = []
+        _source = _context['source']
+        _steps = []
+        _id_path = [0]  # root item
+        for (_step, _tree) in _source.steps.annotated():
+            if len(_id_path) < _step.depth - 1:
+                _id_path.append(_depth)
+            else:
+                while len(_id_path) > _step.depth - 1:
+                    _id_path.pop()
+            _depth = str(_step.id)
+            _plugin = plugins.SourcePluginRegistry.get(_step.plugin)
+            _steps.append({
+                'entity': _step,
+                'tree': _tree,
+                'path': '-'.join(_id_path[1:] + [_depth])  # skip root item
+            })
+            if _open and str(_step.id) in _open:
+                _opens.append(_steps[-1]['path'])
+        _context['steps'] = _steps
         _context['source_plugins'] = plugins.SourcePluginRegistry.all()
+        _context['source_opens'] = _opens
         _context['source_running'] = self.get_scheduler().running_jobs(
             jobs.Scheduler.CFG_SOURCE_UPDATE,
             instance=frame_id,
@@ -204,8 +226,9 @@ class CreateStepSourceFrameView(base.BaseSourceFrameConfigView):
         _source = _context['source']
         _form = _plugin.get_form(request.POST)
         if _form.is_valid():
-            _form.save(_plugin, defaults={'source': _source}, models=_source.steps)
-            self.redirect(_context, 'frame_source_step_list', args=[_frame.id, _source.id])
+            _defaults = {'source': _source}
+            _source_step = _form.save(plugin=_plugin, models=_source.steps, defaults=_defaults, base_values=False)
+            self.redirect_source_step_list(_context, _source_step, args=[_frame.id, _source.id])
         _context['plugin'] = _plugin
         _context['form'] = _form
         return _context
@@ -246,9 +269,15 @@ class ActionStepSourceFrameView(base.BaseStepSourceFrameConfigView):
         _action = request.GET['action']
         if _action == 'delete':
             self._item_order_delete(_source_step.pk, _source.steps)
+            self.redirect(_context, 'frame_source_step_list', args=[_frame.id, _source.id])
         elif _action == 'up' or _action == 'down':
             self._item_order_move(_action, _source_step, _source.steps)
-        self.redirect(_context, 'frame_source_step_list', args=[_frame.id, _source.id])
+        elif _action in ['up', 'down', 'up-out', 'down-in']:
+            self._item_order_move(_action, _source_step, _source.steps)
+            self.redirect_source_step_list(_context, _source_step, args=[_frame.id, _source.id])
+        elif _action in ['move-after', 'move-before', 'first-child']:
+            self._item_order_move(_action, _source_step, _source.steps, request.GET['target'])
+            self.redirect_source_step_list(_context, _source_step, args=[_frame.id, _source.id])
         return _context
 
 
