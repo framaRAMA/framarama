@@ -93,3 +93,39 @@ class BaseChainedForm(BaseForm):
 
     def is_valid(self):
         return all(_form.is_valid() for _form in self._chain)
+
+
+class BaseVariableForm(BaseForm):
+    TITLE = 'Variable'
+    var_name = forms.CharField(label='Name', help_text='Name of variable', widget=charFieldWidget())
+    var_value = forms.CharField(label='Value', help_text='The value of variable', widget=charFieldWidget())
+
+
+class BaseVariablesModelForm(BaseChainedForm):
+
+    def __init__(self, form, data=None, instance=None, *args, **kwargs):
+        _vars = self.get_vars(instance) if instance is not None else {}
+        _initial = [{'var_name': _k, 'var_value': _v} for _k, _v in _vars.items()]
+        super().__init__([
+            form(data=data, instance=instance),
+            forms.formset_factory(BaseVariableForm, extra=0 if _initial else 1)(data=data, initial=_initial)
+        ])
+
+    def get_vars(self, model):
+        return {}
+
+    def set_vars(self, model, variables):
+        pass
+
+    def save(self, *args, **kwargs):
+        _model_form, _var_forms = self.chain()
+        _model = _model_form.save(commit=False, *args, **kwargs)
+        _vars = {
+            _var_form.cleaned_data['var_name']: _var_form.cleaned_data['var_value']
+            for _var_form in _var_forms.forms
+            if 'var_name' in _var_form.cleaned_data
+        }
+        self.set_vars(_model, _vars)
+        _model.save()
+        return _model
+

@@ -12,12 +12,6 @@ from framarama.base import forms as base
 logger = logging.getLogger(__name__)
 
 
-class VariableForm(base.BaseForm):
-    TITLE = 'Variable'
-    var_name = forms.CharField(label='Name', help_text='Name of variable (prefixed with "globals.$name")', widget=base.charFieldWidget())
-    var_value = forms.CharField(label='Value', help_text='The value of variable', widget=base.charFieldWidget())
-
-
 class GroupForm(FinishingForm):
     name = forms.CharField(label='Name', required=False, help_text='Name of group (use for variable prefix)', widget=base.charFieldWidget())
 
@@ -30,25 +24,16 @@ class GroupForm(FinishingForm):
     field_order = Meta.untangled_fields + Meta.entangled_fields['plugin_config']
 
 
-class VariablesGroupForm(base.BaseChainedForm):
+class VariablesGroupForm(base.BaseVariablesModelForm):
 
     def __init__(self, data=None, instance=None, *args, **kwargs):
-        _initial = [{'var_name': _k, 'var_value': _v} for _k, _v in instance.plugin_config.get('variables', {}).items()] if instance is not None else []
-        super().__init__([
-            GroupForm(data=data, instance=instance),
-            forms.formset_factory(VariableForm, extra=0 if _initial else 1)(data=data, initial=_initial)
-        ])
+        super().__init__(GroupForm, data, instance, *args, **kwargs)
 
-    def save(self, *args, **kwargs):
-        _model_form, _var_forms = self.chain()
-        _group = _model_form.save(commit=False, *args, **kwargs)
-        _group.plugin_config['variables'] = {
-            _var_form.cleaned_data['var_name']: _var_form.cleaned_data['var_value']
-            for _var_form in _var_forms.forms
-            if 'var_name' in _var_form.cleaned_data
-        }
-        _group.save()
-        return _group
+    def get_vars(self, model):
+        return model.plugin_config.get('variables', {})
+
+    def set_vars(self, model, variables):
+        model.plugin_config['variables'] = variables
 
 
 class Implementation(FinishingPluginImplementation):
