@@ -3,6 +3,7 @@
 {% block content_frame_source %}
 <div class="pt-2">
   {{ lib.field_text('Name', source.name) }}
+  {{ lib.field_check('Enabled', source.enabled) }}
   {{ lib.field_text('Last update', "%s%s"|format(source.update_date_start|date_format('%Y-%m-%d %H:%M'), ' (currently runnning)' if source_running else '')) }}
   {% if source.update_interval|string == '0:00:00' %}
     {{ lib.field_text('Update interval', '(use defaults)') }}
