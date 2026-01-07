@@ -23,6 +23,7 @@ class Scheduler(jobs.Scheduler):
 
     def source_update(self, frame=None, source=None):
         _ignored = Q(id__gt=0)
+        _enabled_source = Q(enabled=True)
         _enabled_frame = Q(frame__enabled=True)
         _enabled_display = Q(frame__display__enabled=True) | Q(frame__display=None)
         _specific_frame = Q(frame=frame) if frame else _ignored
@@ -45,6 +46,7 @@ class Scheduler(jobs.Scheduler):
             _update_by_global_interval = _ignored
 
         _criteria = (
+          _enabled_source &
           _enabled_frame &
           _enabled_display &
           _specific_frame &
