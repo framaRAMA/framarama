@@ -52,6 +52,9 @@ class Processor:
         _sources = self._context.get_frame().sources
         if self._context.get_source():
             _sources = _sources.filter(pk=self._context.get_source().id)
+        else:
+            _sources = _sources.filter(enabled__eq=True)
+
         for _source in _sources.all():
             logger.info("Processing source {}".format(_source))
             _source.update_count = _source.update_count + 1
@@ -59,13 +62,28 @@ class Processor:
             _source.save()
 
             try:
+                _stack = []
+                _depth = 1
                 _last_step = None
-                for i, _step in enumerate(_source.steps.all()):
-                    _plugin = SourcePluginRegistry.get(_step.plugin)
+                for _plugin, _step in SourcePluginRegistry.get_enabled(_source.steps.all()):
                     if not _plugin:
                         logger.warn("Unknown plugin {} - skipping.".format(_step.plugin))
                         continue
-                    self._process_step(i+1, _plugin, _step)
+                    _config = _step.get_config()
+                    if _depth > _step.get_depth():
+                        while _stack and _depth > _stack[-1][1].get_depth():
+                            _last_stack = _stack.pop()
+                            logger.info("Leave: {}: {}".format(_depth, _last_stack[1]))
+                            _last_stack[0].leave(_last_stack[1], _last_stack[2], self._context)
+                            _depth = _depth - 1
+                        _depth = _depth - 1
+                    if _depth < _step.get_depth():
+                        _stack.append((_plugin, _step, _config))
+                        logger.info("Enter: {}: {}".format(_depth, _stack[-1][1]))
+                        _plugin.enter(_step, _config, self._context)
+                        _depth = _step.get_depth() + 1
+
+                    self._process_step(_source.id, _plugin, _step)
                     _last_step = _step
                 if _last_step and _last_step.data_out:
                     _stats = self._process_items_updates(_source, _last_step)

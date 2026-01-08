@@ -31,7 +31,7 @@
   {{ lib.card_tree_list_item(
     'source_list',
     item,
-    '<span class="%s">%s</span>'|format(title)|safe,
+    '<span class="%s">%s</span>'|format('' if source_step.enabled else 'text-muted', title)|safe,
     '<div class="smaller font-monospace">%s</div>'|format(source_step.description)|safe,
     [
       {'tooltip': 'Move to parent', 'icon': 'action.up-out', 'url': url('frame_source_step_action', args=[frame.id, source.id, source_step.id]) ~ '?action=up-out', 'classes': 'btn-outline-primary', 'align':'left'},

@@ -83,7 +83,7 @@ class SourceStepForm(TreeBasePluginForm):
     class Meta:
         model = models.SourceStep
         fields = []
-        untangled_fields = ['title', 'description', 'instance', 'data_in', 'mime_in', 'merge_in', 'data_out', 'mime_out', 'loop_out']
+        untangled_fields = ['title', 'description', 'instance', 'data_in', 'mime_in', 'merge_in', 'data_out', 'mime_out', 'loop_out', 'enabled']
         widgets = {
             'title': base.charFieldWidget(),
             'description': base.textareaFieldWidget(),
@@ -94,6 +94,7 @@ class SourceStepForm(TreeBasePluginForm):
             'data_out': base.charFieldWidget(),
             'mime_out': base.selectFieldWidget(choices=models.MIME_CHOICES),
             'loop_out': base.booleanFieldWidget(),
+            'enabled': base.booleanFieldWidget(),
         }
 
 

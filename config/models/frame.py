@@ -136,6 +136,8 @@ class SourceStep(TreePluginModel):
     loop_out = models.BooleanField(
         default=False,
         verbose_name='Iterate output results separately', help_text='Use results as one or iterate over the results data rows separately')
+    enabled = models.BooleanField(
+        verbose_name='Enabled')
 
     class Meta:
         db_table = 'config_source_step'

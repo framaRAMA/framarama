@@ -284,7 +284,7 @@ class SourcePluginRegistry(PluginRegistry):
     class Serializer(TreePluginImplementationSerializer):
         class Meta:
             model = models.SourceStep
-            fields = ('title', 'description', 'instance', 'data_in', 'mime_in', 'merge_in', 'data_out', 'mime_out', 'loop_out', 'plugin', 'plugin_config', 'children')
+            fields = ('title', 'description', 'enabled', 'instance', 'data_in', 'mime_in', 'merge_in', 'data_out', 'mime_out', 'loop_out', 'plugin', 'plugin_config', 'children')
 
     @classmethod
     def _get_base_module(cls):
