@@ -23,9 +23,9 @@ class Scheduler(jobs.Scheduler):
 
     def source_update(self, frame=None, source=None):
         _ignored = Q(id__gt=0)
-        _enabled_source = Q(enabled=True)
-        _enabled_frame = Q(frame__enabled=True)
-        _enabled_display = Q(frame__display__enabled=True) | Q(frame__display=None)
+        _enabled_source = Q(enabled=True) if not source else _ignored
+        _enabled_frame = Q(frame__enabled=True) if not frame else _ignored
+        _enabled_display = Q(frame__display__enabled=True) | Q(frame__display=None) if not frame and not source else _ignored
         _specific_frame = Q(frame=frame) if frame else _ignored
         _specific_source = Q(pk=source.id) if source else _ignored
         _update_frame_disabled = Q(update_interval__isnull=True)
