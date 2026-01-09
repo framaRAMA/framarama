@@ -448,7 +448,7 @@ class ItemDisplayViewSet(BaseViewSet):
     
     def get_queryset(self):
         _display_id = self.kwargs.get('display_id')
-        return self.qs().items.filter(frame__display__id=_display_id)
+        return self.qs().items.filter(source__enabled=True).filter(frame__display__id=_display_id)
 
     @decorators.action(detail=True, url_path='download', url_name='display_item_all_download')
     def download(self, request, display_id, pk):
@@ -495,7 +495,7 @@ class NextItemDisplayViewSet(BaseViewSet):  # BaseDetailView
         _frames = self.qs().frames.filter(display__id=_display_id)
         if len(_frames) == 0:
             raise NotFound()
-        _processor = sorting.Processor(sorting.Context(_frames[0], random_item=True))
+        _processor = sorting.Processor(sorting.Context(_frames[0], random_item=True, enabled_only=True))
         _result = _processor.process()
         _items = list(_result['items'])
         if self.request.query_params.get('hit', '0') == '1' and len(_items) > 0:

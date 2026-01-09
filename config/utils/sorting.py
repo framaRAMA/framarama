@@ -11,12 +11,16 @@ from config.utils import context
 
 class Context(PluginContext):
 
-    def __init__(self, frame, random_item=False, sortings=None, variables=None):
+    def __init__(self, frame, random_item=False, enabled_only=False, sortings=None, variables=None):
         super().__init__(variables)
         self._frame = frame
         self._random_item = random_item
         self._sortings = sortings
-        self._data = {'Item': self._frame.items.order_by(), 'Model': Model, 'Function': Function}
+        self._data = {
+            'Item': (self._frame.items.filter(source__enabled=True) if enabled_only else self._frame.items).order_by(),
+            'Model': Model,
+            'Function': Function
+        }
     
     def get_frame(self):
         return self._frame
