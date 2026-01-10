@@ -39,7 +39,7 @@ class VariablesGroupForm(base.BaseVariablesModelForm):
 class Implementation(SourcePluginImplementation):
     CAT = SourceStep.CAT_GROUP
     TITLE = 'Group'
-    DESCR = 'Group elements'
+    DESCR = 'Group elements and provide optional variables'
     
     Form = VariablesGroupForm
 
