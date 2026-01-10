@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 class GroupForm(FinishingForm):
-    name = forms.CharField(label='Name', required=False, help_text='Name of group (use for variable prefix)', widget=base.charFieldWidget())
+    name = forms.CharField(label='Name', required=False, help_text='Name of group (used for variable prefix)', widget=base.charFieldWidget())
 
     dependencies = {}
 
