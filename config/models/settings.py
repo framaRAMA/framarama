@@ -23,7 +23,7 @@ class Settings(JsonPropertiesModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(
         max_length=255,
-        verbose_name='Name', help_text='Name of group of settings')
+        verbose_name='Name', help_text='Name of settings (used for variable prefix "globals.$name")')
 
     class Meta:
         db_table = 'config_settings'
