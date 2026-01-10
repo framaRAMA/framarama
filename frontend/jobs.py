@@ -185,8 +185,8 @@ class Scheduler(jobs.Scheduler):
             logger.info("Skipping next item, streaming enabled (idle {:d} minutes)".format(_stream_idle))
         elif self._display.time_change_reached(self._last_update) or force:
             _last_update = self._last_update
-            _config = frontend.Frontend.get().get_config().get_config()
-            _restrictions = _config.cloud_status_restriction
+            _frontend = frontend.Frontend.get()
+            _config = _frontend.get_config()
             try:
                 self._last_update = utils.DateTime.now()
                 logger.info("Retrieve next item ...")
@@ -199,11 +199,11 @@ class Scheduler(jobs.Scheduler):
                 self._last_update = _last_update
                 _config.count_errors = _config.count_errors + 1
                 if isinstance(e, finishing.ProcessingException):
-                    self._display.submit_item_hit_error(e)
+                    _frontend.submit_item_hit_error(e)
                 raise
             finally:
                 _config.save()
-            self._display.submit_item_hit(_frontend_item, 'thumbs' in _restrictions if _restrictions else False)
+            _frontend.submit_item_hit(_frontend_item)
 
     def stream_toggle(self):
         self._stream = utils.DateTime.now() if self._stream is None else None

@@ -331,6 +331,48 @@ class Frontend(Singleton):
         except Exception as e:
             logger.warning("Could not submit status information: {}".format(e))
 
+    def submit_item_hit(self, frontend_item):
+        _config = self.get_config().get_config()
+        _restrictions = _config.cloud_status_restriction
+        if not (_restrictions is None or 'item' in _restrictions):
+            return
+        _display = self.get_display()
+        _item = frontend_item.item()
+        _mime = frontend_item.mime()
+        _meta = frontend_item.meta()
+        _thumbnail = frontend_item.preview()
+        _thumbnail_meta = {
+            'width': frontend_item.preview_width(),
+            'height': frontend_item.preview_height(),
+        }
+        _data = {
+          'id': _item.id,
+        }
+        if _meta:
+            _data.update({
+                'duration_download': _meta['steps'][0]['duration'] if len(_meta['steps']) else None,
+                'duration_finishing': _meta['duration'],
+            })
+        logger.info("Submit display item status: {}".format(_data))
+        if _restrictions and 'thumbs' in _restrictions:
+            self._client.submit_item_hit(_display.get_id(), _data, _thumbnail, _mime, _thumbnail_meta)
+        else:
+            self._client.submit_item_hit(_display.get_id(), _data)
+
+    def submit_item_hit_error(self, ex: finishing.ProcessingException):
+        _config = self.get_config().get_config()
+        _restrictions = _config.cloud_status_restriction
+        if not (_restrictions is None or 'item' in _restrictions):
+            return
+        _item = ex.get_context().get_item()
+        _finishing = ex.get_finishing()
+        _data = {
+            'id': _item.id,
+            'error_message': "Finishing #{}: {}".format(_finishing.id, str(ex))[0:64]
+        }
+        logger.info("Submit display item error status: {}".format(_data))
+        self._client.submit_item_hit(self.get_display().get_id(), _data)
+
 
 class Display(Singleton):
 
@@ -398,39 +440,6 @@ class Display(Singleton):
         if self._items is None or refresh:
             self._items = self._client.get_items_list(self.get_id())
         return self._items
-
-    def submit_item_hit(self, frontend_item, thumbnail=False):
-        _item = frontend_item.item()
-        _mime = frontend_item.mime()
-        _meta = frontend_item.meta()
-        _thumbnail = frontend_item.preview()
-        _thumbnail_meta = {
-            'width': frontend_item.preview_width(),
-            'height': frontend_item.preview_height(),
-        }
-        _data = {
-          'id': _item.id,
-        }
-        if _meta:
-            _data.update({
-                'duration_download': _meta['steps'][0]['duration'] if len(_meta['steps']) else None,
-                'duration_finishing': _meta['duration'],
-            })
-        logger.info("Submit display item status: {}".format(_data))
-        if thumbnail:
-            self._client.submit_item_hit(self.get_id(), _data, _thumbnail, _mime, _thumbnail_meta)
-        else:
-            self._client.submit_item_hit(self.get_id(), _data)
-
-    def submit_item_hit_error(self, ex: finishing.ProcessingException):
-        _item = ex.get_context().get_item()
-        _finishing = ex.get_finishing()
-        _data = {
-            'id': _item.id,
-            'error_message': "Finishing #{}: {}".format(_finishing.id, str(ex))[0:64]
-        }
-        logger.info("Submit display item error status: {}".format(_data))
-        self._client.submit_item_hit(self.get_id(), _data)
 
     def get_next_item(self, refresh=False):
         if self._next is None or refresh:
