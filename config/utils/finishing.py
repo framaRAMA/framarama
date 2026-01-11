@@ -80,7 +80,7 @@ class Context(PluginContext):
 
 class ProcessingException(Exception):
 
-    def __init__(self, context, finishing, msg):
+    def __init__(self, msg, context, finishing):
         super().__init__(msg)
         self.context = context
         self.finishing = finishing
@@ -334,7 +334,7 @@ class Processor:
                 _image_out = _plugin.run(_finishing, self._context.evaluate(_config), _image, self._context)
                 logger.info("Output: {} = {}".format(_images_out, _image_out))
             except Exception as e:
-                raise ProcessingException(self._context, _finishing, str(e)) from e
+                raise ProcessingException(str(e), self._context, _finishing) from e
     
             for _name_out in _images_out:
                 self._context.set_image_data(_name_out, _image_out)
