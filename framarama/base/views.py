@@ -65,6 +65,15 @@ class BaseView(TemplateView):
             for _name, _value in headers.items():
                 context['_response'][_name] = _value
 
+    def response_action(self, context, name, status, message, data=None, mime=None):
+        self.response(context, utils.Json.from_dict({
+            'action': name,
+            'status': status,
+            'message': message,
+            'data': data,
+            'mime': mime,
+        }), 'application/json', status=status)
+
     def response_json(self, context, data):
         self.response(context, utils.Json.from_dict(data), 'application/json')
 

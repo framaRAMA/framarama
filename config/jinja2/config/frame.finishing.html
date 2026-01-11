@@ -85,7 +85,9 @@
         <div id="previewImageSpinner" class="position-absolute top-50 start-50 translate-middle d-none" role="status">
           <img src="{{ static('common/logo.svg') }}" class="w-25 h-25 fa-spin"/>
         </div>
-        <div id="previewImageMessage" class="position-absolute top-50 start-50 translate-middle d-none text-white" role="status">Image preview generation failed. Try again later.
+        <div id="previewImageMessage" class="position-absolute top-50 start-50 translate-middle d-none text-white" role="status">
+          Image preview generation failed.
+          <div id="previewImageMessageError">Try again later.</div>
         </div>
         <img id="showPreviewImage" src="{{ static('common/1x1-transparent.png') }}" class="border border-dark col-12 col-md-8 bg-black">
       </div>
@@ -106,6 +108,7 @@
     const showPreviewImageDefault = showPreviewImage.src;
     const previewImageSpinner = document.getElementById('previewImageSpinner');
     const previewImageMessage = document.getElementById('previewImageMessage');
+    const previewImageMessageError = document.getElementById('previewImageMessageError');
     function refreshPreview(e) {
       let clickedSize = (e.type == 'click') ? e.target.id : undefined;
       let showPreviewSize = document.getElementById(showPreviewSizes[0]);
@@ -127,21 +130,30 @@
       cssAdd(previewImageMessage, 'd-none');
       cssRemove(previewImageSpinner, 'd-none');
       showPreviewImage.src = showPreviewImageDefault;
-      showPreviewImage.src = 'images/preview?w=' + previewGeo[0] + '&h=' + previewGeo[1] + '&ts=' + new Date().getTime();
+      fetch('images/preview?w=' + previewGeo[0] + '&h=' + previewGeo[1] + '&ts=' + new Date().getTime())
+        .then(r => {
+          if (!r.headers.get('content-type').startsWith('application/json')) {
+            throw new Error('Try again later!');
+          }
+          return r.json();
+        })
+        .then(d => {
+          if (d['status'] != 200) {
+            throw new Error(d['message']);
+          }
+          showPreviewImage.src = 'data:'+d['mimeType']+';base64,'+d['data'];
+          cssAdd(previewImageSpinner, 'd-none')
+        })
+        .catch(error => {
+          previewImageMessageError.innerHTML = error;
+          cssRemove(previewImageMessage, 'd-none');
+          cssAdd(previewImageSpinner, 'd-none')
+        });
     }
     showPreviewModal.addEventListener('shown.bs.modal', refreshPreview);
     showPreviewSizes.forEach(id => {
       document.getElementById(id).addEventListener('click', refreshPreview);
     });
-    showPreviewImage.onload = function() {
-      if (showPreviewImage.complete) {
-        cssAdd(previewImageSpinner, 'd-none')
-      }
-    };
-    showPreviewImage.onerror = function() {
-      showPreviewImage.src = showPreviewImageDefault;
-      cssRemove(previewImageMessage, 'd-none');
-    };
   </script>
 {{ lib.modal_end() }}
 

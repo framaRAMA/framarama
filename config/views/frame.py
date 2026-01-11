@@ -1,3 +1,4 @@
+import base64
 
 from django.conf import settings
 from django.views.generic import RedirectView
@@ -656,8 +657,13 @@ class PreviewImageFrameView(base.BaseFrameConfigView):
                 _frame.get_variables(),
                 finishing.ImageProcessingAdapter.get_default())
             with _finishing_context:
-                _result = finishing.Processor(_finishing_context).process()
-                self.response(_context, _result.get_image_data(), _result.get_image_mime())
+                try:
+                    _result = finishing.Processor(_finishing_context).process()
+                    self.response_action(_context, 'Preview generation', 200, 'Preview generated', data=base64.b64encode(_result.get_image_data()).decode(), mime=_result.get_image_mime())
+                except finishing.ProcessingException as e:
+                    self.response_action(_context, 'Preview generation', 409, 'Error in finishing #{}: {}'.format(e.get_finishing().id, str(e)))
+                except Exception as e:
+                    self.response_action(_context, 'Preview generation', 500, 'Try again later.')
         else:
             self.response(_context, '', 'text/plain')
         return _context
