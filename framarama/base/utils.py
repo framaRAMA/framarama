@@ -639,11 +639,29 @@ class Network:
         return _response
 
 
+class TemplateException(Exception):
+
+    def __init__(self, msg, result, errors):
+        super().__init__(msg)
+        self._result = result
+        self._errors = errors
+
+    def result(self):
+        return self._result
+
+    def errors(self):
+        return self._errors
+
+
 class Template:
 
-    class IgnoreUndefined(Undefined):
-        def _fail_with_undefined_error(self, *args, **kwargs):
-            return ''
+    @staticmethod
+    def _undefined(error_handler):
+        class Wrapped(Undefined):
+            def _fail_with_undefined_error(self, *args, **kwargs):
+                error_handler(self, *args, **kwargs)
+                return ''
+        return Wrapped
 
     @staticmethod
     def _env(**kwargs):
@@ -657,9 +675,13 @@ class Template:
     def render(template, globals_vars={}):
         if template is None:
             return None
-        _env = Template._env(undefined=Template.IgnoreUndefined)
+        _errors = []
+        _env = Template._env(undefined=Template._undefined(lambda u, *args, **kwargs: _errors.append({'type': u._undefined_exception.__name__, 'name': u._undefined_name, 'error': str(u._undefined_exception), 'object': u._undefined_obj})))
         _env.globals.update(globals_vars)
-        return _env.from_string(template).render()
+        _result = _env.from_string(template).render()
+        if len(_errors):
+            raise TemplateException('Template has {} errors: {}'.format(len(_errors), _errors), _result, _errors)
+        return _result
 
     @staticmethod
     def parse(template):
