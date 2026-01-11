@@ -186,7 +186,7 @@ class Scheduler(jobs.Scheduler):
         elif self._display.time_change_reached(self._last_update) or force:
             _last_update = self._last_update
             _frontend = frontend.Frontend.get()
-            _config = _frontend.get_config()
+            _config = _frontend.get_config().get_config()
             try:
                 self._last_update = utils.DateTime.now()
                 logger.info("Retrieve next item ...")
