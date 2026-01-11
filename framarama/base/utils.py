@@ -649,7 +649,7 @@ class Template:
     def _env(**kwargs):
         _env = SandboxedEnvironment(**kwargs)
         _env.keep_trailing_newline = True
-        _env.filters['split'] = lambda v, sep=None, maxsplit=-1: str(v).split(sep, maxsplit)
+        _env.filters['split'] = lambda v, sep=None, maxsplit=None: str(v).split(sep if sep else None, maxsplit if maxsplit else -1)
         _env.filters['keys'] = lambda v: dict(v).keys()
         return _env
 
