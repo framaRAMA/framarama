@@ -203,6 +203,7 @@ class ListStepSourceFrameView(base.BaseSourceFrameConfigView):
         _context['steps'] = _steps
         _context['source_plugins'] = plugins.SourcePluginRegistry.all()
         _context['source_opens'] = _opens
+        _context['form_import'] = UploadFieldForm()
         _context['source_running'] = self.get_scheduler().running_jobs(
             jobs.Scheduler.CFG_SOURCE_UPDATE,
             instance=frame_id,
@@ -330,6 +331,70 @@ class ItemsSourceFrameView(base.BaseSourceFrameConfigView):
                 _item[0].thumbnail.data_file.delete()
                 _item[0].thumbnail.delete()
         _context['running'] = _running
+        return _context
+
+
+class ExportStepSourceFrameView(base.BaseSourceFrameConfigView):
+
+    def _get(self, request, frame_id, source_id, *args, **kwargs):
+        _context = super()._get(request, frame_id, source_id, *args, **kwargs)
+        _source = _context['source']
+        _config = plugins.SourcePluginRegistry.export_config(
+            'export.frame.{}.source.{}.steps'.format(frame_id, source_id),
+            'Steps export of source #{} of frame #{}'.format(source_id, frame_id),
+            _source.steps)
+        self.response_download(_context, _config, 'application/json')
+        return _context
+
+
+class ImportStepSourceFrameView(base.BaseSourceFrameConfigView):
+
+    def _post(self, request, frame_id, source_id, *args, **kwargs):
+        _context = super()._get(request, frame_id, source_id, *args, **kwargs)
+        _source = _context['source']
+        _form = UploadFieldForm(request.POST, request.FILES)
+        if _form.is_valid():
+            _upload = request.FILES['upload']
+            if _upload.size > 1024*1024:
+                raise ValidationError('Upload too large (limit 1 MB)')
+            try:
+                _config = utils.Json.to_dict(_upload.read())
+            except Exception as e:
+                raise ValidationError('Can not parse JSON: ' + str(e))
+            plugins.SourcePluginRegistry.import_config(
+                _config['data'],
+                _source.steps,
+                {'source': _source})
+        self.response_json(_context, {})
+        return _context
+
+
+class RawEditStepSourceFrameView(base.BaseSourceFrameConfigView):
+    template_name = 'config/frame.source.step.rawedit.html'
+
+    def _get(self, request, frame_id, source_id, *args, **kwargs):
+        _context = super()._get(request, frame_id, source_id, *args, **kwargs)
+        _source = _context['source']
+        _config = plugins.SourcePluginRegistry.export_config(
+            'export.frame.{}.source.{}.steps'.format(frame_id, source_id),
+            'Steps export of source #{} of frame #{}'.format(source_id, frame_id),
+            _source.steps,
+            plugins.PluginRegistry.EXPORT_DICT, True)
+        _form = forms.RawEditSourceStepForm(initial={"config": _config})
+        _context['form'] = _form
+        return _context
+
+    def _post(self, request, frame_id, source_id, *args, **kwargs):
+        _context = super()._get(request, frame_id, source_id, *args, **kwargs)
+        _source = _context['source']
+        _form = forms.RawEditSourceStepForm(request.POST)
+        if _form.is_valid():
+            plugins.SourcePluginRegistry.import_config(
+                _form.cleaned_data['config'],
+                _source.steps,
+                {'source': _source})
+            self.redirect(_context, 'frame_source_step_list', args=[frame_id, source_id])
+        _context['form'] = _form
         return _context
 
 

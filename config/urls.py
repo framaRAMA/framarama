@@ -30,6 +30,9 @@ urlpatterns = [
     path('frames/<int:frame_id>/sources/<int:source_id>/items/<int:item_id>/download', frame.DownloadItemFrameView.as_view(), name='frame_source_image_download'),
 
     path('frames/<int:frame_id>/sources/<int:source_id>/steps', frame.ListStepSourceFrameView.as_view(), name='frame_source_step_list'),
+    path('frames/<int:frame_id>/sources/<int:source_id>/steps/export', frame.ExportStepSourceFrameView.as_view(), name='frame_source_step_export'),
+    path('frames/<int:frame_id>/sources/<int:source_id>/steps/import', frame.ImportStepSourceFrameView.as_view(), name='frame_source_step_import'),
+    path('frames/<int:frame_id>/sources/<int:source_id>/steps/edit', frame.RawEditStepSourceFrameView.as_view(), name='frame_source_step_rawedit'),
     path('frames/<int:frame_id>/sources/<int:source_id>/steps/create?plugin=<str:plugin>', frame.CreateStepSourceFrameView.as_view(), name='frame_source_step_create'),
     path('frames/<int:frame_id>/sources/<int:source_id>/steps/<int:step_id>', frame.UpdateStepSourceFrameView.as_view(), name='frame_source_step_edit'),
     path('frames/<int:frame_id>/sources/<int:source_id>/steps/<int:step_id>/action', frame.ActionStepSourceFrameView.as_view(), name='frame_source_step_action'),

@@ -71,5 +71,44 @@
 
 {{ lib.modal_confirm('updateSteps', 'Run step queue', 'Execute all steps in queue and refresh the item list?', url('frame_source_action', args=[frame.id, source.id]) + '?action=run', 'Yes, update item list') }}
 
+{{ lib.modal_start('exportImport', 'Export or import', classes='modal-fullscreen-sm-down') }}
+  {{ lib.nav_tabs('exportImport', {'exImExport':{'title':'Export'}, 'exImImport':{'title':'Import'}}) }}
+  <div class="tab-content">
+    <div id="exImExportTab" role="tabpanel" aria-labelledby="exImPort" class="tab-pane fade show active">
+      <div>
+        Export the current configuartion as JSON file.
+      </div>
+      <div class="py-3">
+        <a href="{{ url('frame_source_step_export', args=[frame.id, source.id]) }}" class="btn btn-primary">Export</a>
+      </div>
+    </div>
+    <div id="exImImportTab" role="tabpanel" aria-labelledby="exImImport" class="tab-pane fade">
+      <div class="pb-3">
+        Import JSON file to replace the current configuration.
+      </div>
+      <div id="exImImportError" class="d-none">
+        {{ lib.note('Error importing configuration', 'danger') }}
+      </div>
+      <div class="pb-3">
+        {{ lib.form_upload('file_upload_eximport', form_import, csrf_input, url('frame_source_step_import', args=[frame.id, source.id]), 'file_upload_eximport', submit_title='Import') }}
+      </div>
+    </div>
+    <script type="text/javascript">
+      function file_upload_eximport(response) {
+        if (response.status == 200) {
+          window.document.location.reload();
+        } else {
+          const elNote = document.getElementById('exImImportError');
+          const elMessage = elNote.querySelector('p');
+          const msg = response.status + ' ' + response.statusText;
+          if (elMessage.children.length < 3) elMessage.innerHTML += '<span>' + msg + '</span>';
+          else elMessage.children[2].innerHTML = msg;
+          cssRemove(elNote, 'd-none');
+        }
+      }
+    </script>
+  </div>
+{{ lib.modal_end(cancel_title=None) }}
+
 {% endblock %}
 

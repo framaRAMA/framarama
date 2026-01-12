@@ -98,6 +98,14 @@ class SourceStepForm(TreeBasePluginForm):
         }
 
 
+class RawEditSourceStepForm(base.BaseForm):
+    class PrettyJSONEncoder(json.JSONEncoder):
+        def __init__(self, *args, indent, sort_keys, **kwargs):
+            super().__init__(*args, indent=3, **kwargs)
+
+    config = forms.JSONField(encoder=PrettyJSONEncoder, widget=base.codeareaFieldWidget())
+
+
 class SortingForm(BasePluginForm):
     class Meta:
         model = models.Sorting
