@@ -196,7 +196,7 @@ class PluginRegistry:
             if _s.is_valid():
                 _import[_id] = _s.validated_data
             else:
-                raise Exception("Can not convert item to {}: {}".format(cls.Serializer.Meta.model, _item))
+                raise Exception("Can not convert item to {}: {} - errors: {}".format(cls.Serializer.Meta.model.__name__, _item , _s.errors))
         _models = models.for_import()
         _root_defaults = create_defaults.copy()
         _root_defaults['ordering'] = 0
