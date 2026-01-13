@@ -361,11 +361,14 @@ class ImportStepSourceFrameView(base.BaseSourceFrameConfigView):
                 _config = utils.Json.to_dict(_upload.read())
             except Exception as e:
                 raise ValidationError('Can not parse JSON: ' + str(e))
-            plugins.SourcePluginRegistry.import_config(
-                _config['data'],
-                _source.steps,
-                {'source': _source})
-        self.response_json(_context, {})
+            try:
+                plugins.SourcePluginRegistry.import_config(
+                    _config['data'],
+                    _source.steps,
+                    {'source': _source})
+                self.response_json(_context, {})
+            except Exception as e:
+                self.response_action(_context, 'Import source steps', 500, str(e))
         return _context
 
 
@@ -661,11 +664,14 @@ class ImportFinishingFrameView(base.BaseFrameConfigView):
                 _config = utils.Json.to_dict(_upload.read())
             except Exception as e:
                 raise ValidationError('Can not parse JSON: ' + str(e))
-            plugins.FinishingPluginRegistry.import_config(
-                _config['data'],
-                _frame.finishings,
-                {'frame': _frame})
-        self.response_json(_context, {})
+            try:
+                plugins.FinishingPluginRegistry.import_config(
+                    _config['data'],
+                    _frame.finishings,
+                    {'frame': _frame})
+                self.response_json(_context, {})
+            except Exception as e:
+                self.response_action(_context, 'Import finishings', 500, str(e))
         return _context
 
 
