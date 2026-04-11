@@ -5,6 +5,8 @@
 * start providing Docker based setup
 * update to Django 4.2.20, Jinja2 3.1.6, requests 2.31.0, jsonpickle 3.2.2
 * create some documentation pages and add workflows
+* frontend: check restriction for item processing submission via API
+* frontend: submit item processing errors to server via API
 * frontend: set display status via API will ignore auto on/off now
 * frontend: upload items from remote device to frontend to show them
 * frontend: show startup message on initial background screen
@@ -15,7 +17,7 @@
 * frontend: configure option for keystroke registration
 * frontend: make external storages available in media directory automatically
 * frontend: set internal pre/post updates command in settings
-* config: enter/leaving finishing steps and define variables in group
+* config: enter/leaving finishing & source steps and define variables in group
 * config: support rotation in text finishing plugin
 * config: add settings with global variables
 * config: !! global variables are now used in source, finishing plugins !!
@@ -27,7 +29,7 @@
 * config: separate models into modules
 * config: replace format strings with Jinja templating for model expressions
 * config: !! all model expression are Jinja templates, use "{%raw%}" in "data" plugin !!
-* config: support tree structures in finishings (for grouping)
+* config: support tree structures in finishings & sources (for grouping)
 * config: switch to use Jinja2 templats in "data" plugin
 * config: ignore duplicates when updating source items
 * config: extend length for text in text plugin
