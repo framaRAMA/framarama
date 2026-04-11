@@ -64,7 +64,7 @@ be managed by a web interface (e.g. device geometry, network setup, etc.).
 ## API
 
 All components mentioned before provides an API to interact with other
-components or to controll the system by external systems.
+components or to control the system by external systems.
 
 For example, the frontend API is used by the frontend itself to show up
 the status information. The server API is used by the frontend to retrieve
